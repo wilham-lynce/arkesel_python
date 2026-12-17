@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arkesel_python"
+version = "0.2.0"
+description = "Python client for the Arkesel messaging API (SMS, voice SMS, OTP)"
+readme = "README.rst"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Wilham Opoku Danquah", email = "wilhamlynce27@gmail.com" }]
+keywords = ["arkesel", "sms", "otp", "ghana", "africa", "messaging"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Communications :: Telephony",
+]
+dependencies = ["requests>=2.25"]
+
+[project.optional-dependencies]
+dotenv = ["python-dotenv>=0.17"]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/ArkeselDev/arkesel_python"
+Documentation = "https://arkesel-python.readthedocs.io"
+"Arkesel API docs" = "https://developers.arkesel.com"
+
+[tool.setuptools]
+packages = ["arkesel_python"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,141 +1,55 @@
-import os
-import requests
-import array
+"""0.1-style SMS classes, kept so existing code keeps working.
 
-from dotenv import load_dotenv
-load_dotenv()
+New code should use :class:`arkesel_python.ArkeselClient`.
+"""
 
-
-API_KEY = os.getenv('ARKESEL_API_KEY')
+from ._legacy import _LegacyBase
 
 
-class APIKeyMissingError(Exception):
-    pass
+class ArkeselSMS(_LegacyBase):
 
-if API_KEY is None:
-    raise APIKeyMissingError(
-        "All methods require an API key. See "
-        "https://sms.arkesel.com/user/sms-api/info "
-        "for how to retrieve an API key from Arkesel "
-    )
+    def sendSms(self, sender, message, recipients):
+        return self._post("/api/v2/sms/send", {
+            "sender": sender, "message": message,
+            "recipients": list(recipients),
+        })
 
+    def scheduledSms(self, sender, message, recipients, scheduled_date):
+        return self._post("/api/v2/sms/send", {
+            "sender": sender, "message": message,
+            "recipients": list(recipients), "scheduled_date": scheduled_date,
+        })
 
-session = requests.Session()
-session.params = {}
-session.params['api_key'] = API_KEY
+    def webhookSms(self, sender, message, recipients, callback_url):
+        return self._post("/api/v2/sms/send", {
+            "sender": sender, "message": message,
+            "recipients": list(recipients), "callback_url": callback_url,
+        })
 
-class ArkeselSMS(object):
-    def __init__(self) :
-        pass
-    
+    def sandBox(self, sender, message, recipients, sandbox):
+        return self._post("/api/v2/sms/send", {
+            "sender": sender, "message": message,
+            "recipients": list(recipients), "sandbox": sandbox,
+        })
 
-    def sendSms(self,sender:str, message: str, recipients: array.array ):
-        header= {"api-key":API_KEY,'Content-Type':'application/json','Accept':'application/json'}
-        SEND_SMS_URL="https://sms.arkesel.com/api/v2/sms/send"
-        payload ={
-            "sender":sender,
-            "message":message,
-            "recipients": recipients 
-        }
-        response = requests.post(SEND_SMS_URL, headers=header,json=payload)
-        return response.json()
-        # print (response.text.encode('utf8'))
-        # print(response.status_code)
-    # sendSms('Trial','just trying this',['233248649732'])
+    def voice_sms(self, voice_file, recipients):
+        # 0.1 posted the file path as JSON, which Arkesel never accepted.
+        # Arkesel wants a multipart upload, which the client sends.
+        return self._client.send_voice_sms(voice_file, recipients)
 
-
-    def scheduledSms(self , sender:str,message:str,recipients:array.array,scheduled_date:str):
-        header = {"api-key":API_KEY , 'Content-Type': 'application/json', 'Accept':'application/json'}
-        SEND_SMS_URL = "https://sms.arkesel.com/api/v2/sms/send"
-
-        payload ={
-            "sender":sender,
-            "message":message,
-            "recipients": recipients,
-            "scheduled_date" : scheduled_date
-        }
-        response = requests.post(SEND_SMS_URL, headers=header,json=payload)
-        return response.json()
-        # print (response.text)
-    # scheduledSms('Trial','just trying this',['0248649732'],"2021-08-02 12:07 PM")
-
- 
-    def webhookSms(self , sender:str, message:str, recipients:array.array, callback_url:str):
-        header = {"api-key":API_KEY , 'Content-Type': 'application/json', 'Accept':'application/json'}
-        SEND_SMS_URL = "https://sms.arkesel.com/api/v2/sms/send"
-
-        payload ={
-            "sender":sender,
-            "message":message,
-            "recipients": recipients,
-            "callback_url" : callback_url
-        }
-        response = requests.post(SEND_SMS_URL, headers=header,json=payload)
-        # print (response.status_code)
-        return response.json()
-    
-    
-    def sandBox(self , sender:str, message:str, recipients:array.array, sandbox:bool):
-        header = {"api-key":API_KEY , 'Content-Type': 'application/json', 'Accept':'application/json'}
-        SEND_SMS_URL = "https://sms.arkesel.com/api/v2/sms/send"
-
-        payload ={
-            "sender":sender,
-            "message":message,
-            "recipients": recipients,
-            "sandbox" : sandbox
-        }
-        response = requests.post(SEND_SMS_URL, headers=header,json=payload)
-        # print (response.status_code)
-        return response.json()
+    def send_group_sms(self, sender, group_name, message):
+        return self._post("/api/v2/sms/send/contact-group", {
+            "sender": sender, "group_name": group_name, "message": message,
+        })
 
 
-    def voice_sms(self , voice_file:str, recipients:array.array):
-       URL = "https://sms.arkesel.com/api/v2/sms/voice/send"
-       header = {"api-key":API_KEY , 'Content-Type': 'application/json', 'Accept':'application/json'}
-       payload={
-           "voice_file":voice_file,
-           "recipients":recipients
-       }
-       response = requests.post(URL, headers=header,json=payload)
-       return response.json()
-    #    print(response.text)
+class SmsInfo(_LegacyBase):
 
-   
-    def send_group_sms(self, sender:str , group_name:str , message:str):
-        URL = "https://sms.arkesel.com/api/v2/sms/send/contact-group"
-        header = {"api-key":API_KEY , 'Content-Type': 'application/json', 'Accept':'application/json'}
-        payload ={
-            "sender":sender,
-            "group_name":group_name,
-            "message":message,
-        }
-
-        response = requests.post(URL, headers=header,json=payload)
-        return response.json()
-        # print (response.text)
-    # send_group_sms("test","TEST GROUP","Here's a message")
-
-
-class SmsInfo(object):
-    def __init__(self) :
-        pass
-           
-       
     def smsBalance(self):
-        header = {"api-key":API_KEY ,  'Content-Type': 'application/json', 'Accept':'application/json'}
-        BALANCE_URL =   "https://sms.arkesel.com/api/v2/clients/balance-details"
-        response = session.get(BALANCE_URL,headers=header)
-        # print (response.text.encode('utf8'))
-        return response.json()
+        return self._get("/api/v2/clients/balance-details")
 
-
-
-
-    def smsDetails(self, DETAILS_URL):
-        # DETAILS_URL = "https://sms.arkesel.com/api/v2/sms"/MESSAGE_ID
-        header = {"api-key":API_KEY , 'Content-Type': 'application/json', 'Accept':'application/json'}
-        response =  requests.get(DETAILS_URL , headers=header)
-        return response.json()
-        # print (response.text.encode('utf8'))
-    # smsDetails("https://sms.arkesel.com/api/v2/sms/15332050")
+    def smsDetails(self, sms_id_or_url):
+        """Accepts the SMS UUID or, as in 0.1, the full details URL."""
+        if "/" not in str(sms_id_or_url):
+            sms_id_or_url = f"/api/v2/sms/{sms_id_or_url}"
+        return self._get(sms_id_or_url)

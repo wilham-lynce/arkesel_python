@@ -2,78 +2,60 @@
 Usage
 =====
 
-First of all you should ensure that you have an account with Arkesel and hence you do have an API key saved in your .env file / environment.
-If you don't have one then you can visit this `link <https://arkesel.com>`_  , create an acccount and login to proceed from there.
+You need an Arkesel account and an API key. Create the key under **SMS API**
+in the Arkesel dashboard. Pass it to the client, or set the
+``ARKESEL_API_KEY`` environment variable.
 
-To use this Arkesel tool in your project::
+.. code-block:: python
 
-    pip instsall arkesel_python
+    from arkesel_python import ArkeselClient
 
+    client = ArkeselClient(api_key="your-key")
 
-To call classes in your code::
+Methods
+-------
 
-    * from arkesel_python import ArkeselSMS
-    * from arkesel_python import SmsInfo 
-    * from arkesel_python import ArkeselOtp
-    * from arkesel_python import Contacts
+All methods return Arkesel's JSON response as a dict and raise
+``ArkeselAPIError`` when Arkesel answers with an HTTP error.
 
+SMS
+  * ``send_sms(sender, message, recipients, scheduled_date=None, callback_url=None, sandbox=None, use_case=None)``
+  * ``send_template_sms(sender, message, recipients, scheduled_date=None, callback_url=None, use_case=None)``:
+    ``recipients`` maps each number to its placeholder values, and the
+    message uses ``<%name%>`` style placeholders.
+  * ``send_group_sms(sender, group_name, message)``
 
+Reports and balance
+  * ``get_balance()``
+  * ``get_sms_details(sms_id)``
+  * ``get_message_reports(msg_ids)``: up to 1000 IDs at once.
 
+Contacts
+  * ``create_contact_group(group_name)``
+  * ``add_contacts_to_group(group_name, contacts)``: phone number strings or
+    ``{"phone_number": ...}`` dicts.
 
-#. class ArkeselSMS has the following methods::
+Voice SMS
+  * ``send_voice_sms(voice_file, recipients, voice_id=None, retry=None, callback_url=None)``:
+    ``voice_file`` is a path or an open binary file.
 
-       sendSms
-       scheduledSms
-       webhookSms
-       sandBox
-       voiceSms
-       send_group_sms
+One-time passwords
+  * ``generate_otp(number, sender_id, message, expiry=5, length=6, medium="sms", type="numeric")``:
+    the message must contain ``%otp_code%``.
+  * ``verify_otp(number, code)``
 
-#. class ArkeselOTP has the following methods::
+Delivery callbacks
+  * ``verify_webhook_signature(query_params, timestamp, signature_header, secret)``
+    returns ``True`` when a callback really came from Arkesel.
 
-       sendOtp
-       verifyOtp
-   
-#. class SmsInfo has the following methods::
+See the README for worked examples.
 
-       smsBalance 
-       smsDetails 
+The 0.1 classes
+---------------
 
-#. class Contacts has the following methods::
-
-        #. create_contact_group:
-
-            create_contact_group(group_name: str):: python
-            create_contact_group("TEST"):: python
-                
-                
-        #. add_to_contact_group:
-
-            add_contact_to_group(group_name: str, contacts: array):: python
-            add_contact_to_group("TEST" , [{"phone_number":"0XXXXXXXXX"}]):: python
-            
-
-
-
-
-Sending Bulk SMS::
-
-
-    
-    def sendBulkText():
-        letter = ArkeselSMS()
-        print (letter.sendSms("user" , "example text" , ["0XXXXXXXXX"]))
-    sendBulkText()
-
-Sending Scheduled Bulk SMS::
-
-    def sendBulkText():
-        send = ArkeselSMS()
-        print (send.scheduledSms('Trial','just trying this',['0XXXXXXXXX'],"2021-07-01 12:07 PM"))
-    sendBulkText()
-
-Sending Bulk SMS With Delivery Webhook::
-
-    def sendWithWebhook():
-        send = ArkeselSMS()
-        print (send.webhookSms('Trial','just trying this',['0XXXXXXXXX'],"https://aptinc.com/sms/delivery_webhook"))
+``ArkeselSMS``, ``SmsInfo``, ``ArkeselOtp`` and ``Contacts`` still work with
+their 0.1 method names (``sendSms``, ``scheduledSms``, ``webhookSms``,
+``sandBox``, ``voice_sms``, ``send_group_sms``, ``smsBalance``,
+``smsDetails``, ``sendOtp``, ``verifyOtp``, ``create_contact_group``,
+``add_contact_to_group``). They return the response body without raising,
+as before.

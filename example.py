@@ -1,29 +1,15 @@
-from arkesel_python import ArkeselSMS
-from arkesel_python import SmsInfo
-from arkesel_python import ArkeselOtp
-from arkesel_python import Contacts
+"""Try the client without spending credit: sandbox messages are free.
 
-def sendBulkText():
-    letter = ArkeselSMS()
-    print (letter.sendSms("user" , "example file text" , ["0XXXXXXXXX"]))
-# sendBulkText()
+Run with ARKESEL_API_KEY set and a real number in international format.
+"""
 
-def checkBalance():
-    checker= SmsInfo()
-    print (checker.smsBalance())
-# checkBalance()
+from arkesel_python import ArkeselAPIError, ArkeselClient
 
-def authenticate():
-    send = ArkeselOtp()
-    print (send.sendOtp(5, 6, "sms","This is OTP from tester, %otp_code%","0XXXXXXXXX","tester","numeric"))
-# authenticate()
+client = ArkeselClient()
 
-def VerifyCode():
-    auth=ArkeselOtp()
-    print (auth.verifyOtp("XXXXXX" ,"0XXXXXXXXX"))
-# VerifyCode()
-
-def addNumber():
-    newNum = Contacts()
-    print (newNum.add_contact_to_group('new',[{"phone_number":"0202087572"},]))
-# addNumber()
+try:
+    print(client.get_balance())
+    print(client.send_sms("Test", "Hello from arkesel_python",
+                          ["233XXXXXXXXX"], sandbox=True))
+except ArkeselAPIError as error:
+    print("Arkesel said:", error.status_code, error.message)
