@@ -18,7 +18,7 @@ one-time passwords, check delivery reports and your balance, and verify
 Arkesel's signed delivery callbacks.
 
 * Free software: MIT license
-* Python 3.9 or newer, one dependency (``requests``)
+* Python 3.10 or newer, one dependency (``requests``)
 * Library docs: https://arkesel-python.readthedocs.io
 * Arkesel API docs: https://developers.arkesel.com
 

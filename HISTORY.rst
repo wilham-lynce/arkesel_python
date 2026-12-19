@@ -16,7 +16,7 @@ History
 * Runtime dependencies cut to ``requests``; ``python-dotenv`` is an optional
   extra. Dropped the unused ``numpy``, ``vcrpy`` and ``Click`` dependencies
   and the placeholder command-line script.
-* Packaging moved to ``pyproject.toml``; supports Python 3.9 to 3.14.
+* Packaging moved to ``pyproject.toml``; supports Python 3.10 to 3.14.
 * Real unit tests with faked HTTP, run on GitHub Actions instead of Travis.
 * The 0.1 classes and method names keep working.
 

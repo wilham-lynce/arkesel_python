@@ -7,7 +7,7 @@ name = "arkesel_python"
 version = "0.2.0"
 description = "Python client for the Arkesel messaging API (SMS, voice SMS, OTP)"
 readme = "README.rst"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Wilham Opoku Danquah", email = "wilhamlynce27@gmail.com" }]
 keywords = ["arkesel", "sms", "otp", "ghana", "africa", "messaging"]
@@ -19,7 +19,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
